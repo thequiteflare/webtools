@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
+import { clearPdfMetadata, copyPdfMetadata } from './metadataUtils';
 
 export type MaskType = 'pixelate' | 'color' | 'text-x';
 
@@ -355,26 +356,9 @@ export async function exportMaskedPdf(
   }
 
   if (stripMetadata) {
-    outDoc.setTitle('');
-    outDoc.setAuthor('');
-    outDoc.setSubject('');
-    outDoc.setKeywords([]);
-    outDoc.setProducer('WebTools Local PDF Masker');
-    outDoc.setCreator('');
+    clearPdfMetadata(outDoc);
   } else {
-    const title = srcDoc.getTitle();
-    const author = srcDoc.getAuthor();
-    const subject = srcDoc.getSubject();
-    const keywords = srcDoc.getKeywords();
-    const creator = srcDoc.getCreator();
-    const producer = srcDoc.getProducer();
-
-    if (title !== undefined) outDoc.setTitle(title);
-    if (author !== undefined) outDoc.setAuthor(author);
-    if (subject !== undefined) outDoc.setSubject(subject);
-    if (keywords !== undefined) outDoc.setKeywords([keywords]);
-    if (creator !== undefined) outDoc.setCreator(creator);
-    if (producer !== undefined) outDoc.setProducer(producer);
+    copyPdfMetadata(srcDoc, outDoc);
   }
 
   return outDoc.save();

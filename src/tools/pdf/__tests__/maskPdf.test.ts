@@ -168,7 +168,7 @@ describe('PDF Masking Engine', () => {
     expect(outDoc.getPageCount()).toBe(2);
     expect(outDoc.getPage(0).getSize()).toEqual({ width: 400, height: 600 });
     expect(outDoc.getPage(1).getSize()).toEqual({ width: 500, height: 700 });
-    expect(outDoc.getAuthor()).toBe('');
+    expect(outDoc.getAuthor() || '').toBe('');
   });
 
   it('preserves PDF metadata when stripMetadata is false', async () => {

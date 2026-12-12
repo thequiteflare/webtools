@@ -133,6 +133,16 @@ export const TOOLS: ToolDefinition[] = [
     component: lazy(() => import('../tools/dev/Base64Codec')),
   },
   {
+    id: 'file-metadata-remover',
+    title: 'File Metadata Remover',
+    description: 'Inspect and strip EXIF, XMP, author, software, and hidden metadata from PDFs, images, SVGs, and Office files.',
+    category: 'dev',
+    iconName: 'Eraser',
+    keywords: ['metadata', 'exif', 'xmp', 'iptc', 'strip', 'remove', 'clean', 'privacy', 'pdf', 'jpeg', 'png', 'webp', 'svg', 'docx'],
+    badge: 'new',
+    component: lazy(() => import('../tools/dev/MetadataRemover')),
+  },
+  {
     id: 'gen-qrcode',
     title: 'Custom QR Code Generator',
     description: 'Create customized QR codes with custom colors, dots, patterns, and logos.',

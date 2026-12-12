@@ -16,6 +16,7 @@ import {
   Hash,
   ScanQrCode,
   EyeOff,
+  Eraser,
   HelpCircle,
   type LucideProps,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ const ICONS: Record<string, ComponentType<LucideProps>> = {
   Hash,
   ScanQrCode,
   EyeOff,
+  Eraser,
 };
 
 interface IconRendererProps extends LucideProps {
