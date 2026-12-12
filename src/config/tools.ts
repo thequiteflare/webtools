@@ -36,7 +36,6 @@ export const TOOLS: ToolDefinition[] = [
     category: 'pdf',
     iconName: 'Layers',
     keywords: ['pdf', 'merge', 'combine', 'join', 'append'],
-    badge: 'popular',
     component: lazy(() => import('../tools/pdf/MergePdf')),
   },
   {
@@ -46,7 +45,6 @@ export const TOOLS: ToolDefinition[] = [
     category: 'pdf',
     iconName: 'Trash2',
     keywords: ['pdf', 'delete', 'remove', 'organize', 'rotate', 'pages', 'split'],
-    badge: 'popular',
     component: lazy(() => import('../tools/pdf/OrganizePdf')),
   },
   {
@@ -65,7 +63,6 @@ export const TOOLS: ToolDefinition[] = [
     category: 'pdf',
     iconName: 'PenTool',
     keywords: ['pdf', 'sign', 'signature', 'stamp', 'contract', 'e-sign'],
-    badge: 'new',
     component: lazy(() => import('../tools/pdf/SignPdf')),
   },
   {
@@ -95,6 +92,7 @@ export const TOOLS: ToolDefinition[] = [
     category: 'image',
     iconName: 'RefreshCw',
     keywords: ['image', 'convert', 'format', 'png', 'jpg', 'jpeg', 'webp', 'avif'],
+    badge: 'popular',
     component: lazy(() => import('../tools/image/ConvertImage')),
   },
   {
@@ -113,7 +111,6 @@ export const TOOLS: ToolDefinition[] = [
     category: 'dev',
     iconName: 'FileCode',
     keywords: ['json', 'typescript', 'ts', 'interface', 'type', 'types'],
-    badge: 'new',
     component: lazy(() => import('../tools/dev/JsonToTs')),
   },
   {
@@ -142,7 +139,6 @@ export const TOOLS: ToolDefinition[] = [
     category: 'generator',
     iconName: 'ScanQrCode',
     keywords: ['qr', 'qrcode', 'decode', 'reader', 'scanner', 'read', 'scan', 'image', 'extract', 'barcode', 'wifi'],
-    badge: 'new',
     component: lazy(() => import('../tools/generator/QrDecoder')),
   },
 ];
