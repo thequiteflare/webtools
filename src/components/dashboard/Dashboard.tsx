@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search, ShieldCheck, Zap, Lock, Sparkles, ArrowUpRight, Download } from 'lucide-react';
-import { TOOLS, CATEGORIES } from '../../config/tools';
+import { TOOLS, CATEGORIES, toolBelongsToCategory } from '../../config/tools';
 import { IconRenderer } from '../shared/IconRenderer';
 import type { ToolCategory, ToolDefinition } from '../../types/tool';
 
@@ -22,7 +22,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredTools = TOOLS.filter(tool => {
-    const matchesCategory = selectedCategory === 'all' || tool.category === selectedCategory;
+    const matchesCategory =
+      selectedCategory === 'all' || toolBelongsToCategory(tool, selectedCategory);
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !searchQuery ||
@@ -100,7 +101,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               All Tools ({TOOLS.length})
             </button>
             {CATEGORIES.map(cat => {
-              const count = TOOLS.filter(t => t.category === cat.id).length;
+              const count = TOOLS.filter(t => toolBelongsToCategory(t, cat.id)).length;
               const isSelected = selectedCategory === cat.id;
               return (
                 <button

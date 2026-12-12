@@ -1,5 +1,9 @@
 import { lazy } from 'react';
-import type { CategoryInfo, ToolDefinition } from '../types/tool';
+import type { CategoryInfo, ToolCategory, ToolDefinition } from '../types/tool';
+
+export function toolBelongsToCategory(tool: ToolDefinition, category: ToolCategory): boolean {
+  return tool.category === category || Boolean(tool.secondaryCategories?.includes(category));
+}
 
 export const CATEGORIES: CategoryInfo[] = [
   {
@@ -13,6 +17,12 @@ export const CATEGORIES: CategoryInfo[] = [
     name: 'Image Utilities',
     description: 'Resize, crop, and convert image formats with zero quality loss or privacy risks.',
     iconName: 'Image',
+  },
+  {
+    id: 'privacy',
+    name: 'Privacy & Security',
+    description: 'Strip hidden metadata and encrypt files locally with zero server uploads.',
+    iconName: 'ShieldCheck',
   },
   {
     id: 'dev',
@@ -80,6 +90,7 @@ export const TOOLS: ToolDefinition[] = [
     title: 'Mask & Redact PDF',
     description: 'Safely hide sensitive text or areas in a PDF by pixelating, blocking with color, or replacing with X.',
     category: 'pdf',
+    secondaryCategories: ['privacy'],
     iconName: 'EyeOff',
     keywords: ['pdf', 'mask', 'redact', 'hide', 'sensitive', 'privacy', 'pixelate', 'blur', 'censor'],
     badge: 'new',
@@ -90,6 +101,7 @@ export const TOOLS: ToolDefinition[] = [
     title: 'Password Protect PDF & Office',
     description: 'Add native open passwords and permissions to PDF, MS Office (.docx, .xlsx, .pptx), and LibreOffice (.odt, .ods, .odp) files.',
     category: 'pdf',
+    secondaryCategories: ['privacy'],
     iconName: 'KeyRound',
     keywords: ['pdf', 'password', 'protect', 'lock', 'word', 'excel', 'powerpoint', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'libreoffice', 'opendocument', 'office', 'permissions'],
     badge: 'new',
@@ -146,7 +158,8 @@ export const TOOLS: ToolDefinition[] = [
     id: 'file-metadata-remover',
     title: 'File Metadata Remover',
     description: 'Inspect and strip EXIF, XMP, author, software, and hidden metadata from PDFs, images, SVGs, and Office files.',
-    category: 'dev',
+    category: 'privacy',
+    secondaryCategories: ['pdf', 'image'],
     iconName: 'Eraser',
     keywords: ['metadata', 'exif', 'xmp', 'iptc', 'strip', 'remove', 'clean', 'privacy', 'pdf', 'jpeg', 'png', 'webp', 'svg', 'docx'],
     badge: 'new',
@@ -156,7 +169,7 @@ export const TOOLS: ToolDefinition[] = [
     id: 'file-encryptor',
     title: 'File Encryptor',
     description: 'Encrypt and decrypt any file into a .enc archive with AES-256-GCM directly in your browser.',
-    category: 'dev',
+    category: 'privacy',
     iconName: 'Lock',
     keywords: ['encrypt', 'decrypt', 'aes', 'password', 'security', 'privacy', 'file', 'vault', 'enc'],
     badge: 'new',

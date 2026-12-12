@@ -1,6 +1,6 @@
 import type { ComponentType, LazyExoticComponent } from 'react';
 
-export type ToolCategory = 'pdf' | 'image' | 'dev' | 'generator';
+export type ToolCategory = 'pdf' | 'image' | 'privacy' | 'dev' | 'generator';
 
 export interface CategoryInfo {
   id: ToolCategory;
@@ -14,6 +14,7 @@ export interface ToolDefinition {
   title: string;
   description: string;
   category: ToolCategory;
+  secondaryCategories?: ToolCategory[];
   iconName: string;
   keywords: string[];
   badge?: 'new' | 'popular' | 'beta';

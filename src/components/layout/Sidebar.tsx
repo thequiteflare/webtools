@@ -1,5 +1,5 @@
 import { LayoutGrid } from 'lucide-react';
-import { CATEGORIES, TOOLS } from '../../config/tools';
+import { CATEGORIES, TOOLS, toolBelongsToCategory } from '../../config/tools';
 import { IconRenderer } from '../shared/IconRenderer';
 import type { ToolCategory } from '../../types/tool';
 
@@ -21,7 +21,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onClose,
 }) => {
   const getToolCount = (catId: ToolCategory) => {
-    return TOOLS.filter(t => t.category === catId).length;
+    return TOOLS.filter(t => toolBelongsToCategory(t, catId)).length;
   };
 
   const handleCategoryClick = (cat: ToolCategory | 'all') => {

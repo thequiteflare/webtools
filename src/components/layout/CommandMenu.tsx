@@ -25,6 +25,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       tool.title.toLowerCase().includes(q) ||
       tool.description.toLowerCase().includes(q) ||
       tool.category.toLowerCase().includes(q) ||
+      Boolean(tool.secondaryCategories?.some(c => c.toLowerCase().includes(q))) ||
       tool.keywords.some(k => k.toLowerCase().includes(q))
     );
   });
