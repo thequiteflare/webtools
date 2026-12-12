@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Upload,
   Info,
+  Plus,
 } from 'lucide-react';
 import { FileDropzone } from '../../components/shared/FileDropzone';
 import { pdfjsLib, downloadFile } from '../../lib/pdfUtils';
@@ -327,6 +328,48 @@ export default function MaskPdf() {
       setSuccess(false);
     }
     setDraftBox(null);
+  };
+
+  const addKeyboardMask = () => {
+    setSelectionMode('area');
+    const newMask = buildMaskFromCurrentSettings({
+      x: 35,
+      y: 45,
+      width: 30,
+      height: 8,
+    });
+    setMasks(prev => [...prev, newMask]);
+    setSelectedMaskId(newMask.id);
+    setSuccess(false);
+  };
+
+  const handleMaskBoxKeyDown = (e: React.KeyboardEvent, mask: MaskRegion) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      setMasks(prev =>
+        prev.map(m => {
+          if (m.id !== mask.id) return m;
+          if (e.shiftKey) {
+            let { width, height } = m;
+            if (e.key === 'ArrowLeft') width = Math.max(2, width - 1);
+            if (e.key === 'ArrowRight') width = Math.min(100 - m.x, width + 1);
+            if (e.key === 'ArrowUp') height = Math.max(2, height - 1);
+            if (e.key === 'ArrowDown') height = Math.min(100 - m.y, height + 1);
+            return { ...m, width, height };
+          }
+          let { x, y } = m;
+          if (e.key === 'ArrowLeft') x = Math.max(0, x - 1);
+          if (e.key === 'ArrowRight') x = Math.min(100 - m.width, x + 1);
+          if (e.key === 'ArrowUp') y = Math.max(0, y - 1);
+          if (e.key === 'ArrowDown') y = Math.min(100 - m.height, y + 1);
+          return { ...m, x, y };
+        })
+      );
+      setSuccess(false);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      removeMask(mask.id);
+    }
   };
 
   // Text selection handler
@@ -887,11 +930,13 @@ export default function MaskPdf() {
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-border/80 bg-card text-xs">
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => {
                   setCurrentPage(p => Math.max(1, p - 1));
                   setSelectedMaskId(null);
                 }}
                 disabled={currentPage <= 1}
+                aria-label="Previous page"
                 className="p-1.5 rounded-lg border border-border hover:bg-muted disabled:opacity-30"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -900,18 +945,20 @@ export default function MaskPdf() {
                 Page {currentPage} of {numPages}
               </span>
               <button
+                type="button"
                 onClick={() => {
                   setCurrentPage(p => Math.min(numPages, p + 1));
                   setSelectedMaskId(null);
                 }}
                 disabled={currentPage >= numPages}
+                aria-label="Next page"
                 className="p-1.5 rounded-lg border border-border hover:bg-muted disabled:opacity-30"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="text-muted-foreground">
+            <div className="flex items-center gap-3 text-muted-foreground">
               {selectionMode === 'text' ? (
                 hasPageText ? (
                   <span>Highlight any text on the page to mask it automatically.</span>
@@ -921,7 +968,17 @@ export default function MaskPdf() {
                   </span>
                 )
               ) : (
-                <span>Click &amp; drag anywhere on the page to draw a mask. Click a mask to edit or move.</span>
+                <>
+                  <span>Drag to draw, or use Add Mask + arrow keys.</span>
+                  <button
+                    type="button"
+                    onClick={addKeyboardMask}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-background hover:bg-muted text-foreground font-semibold transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Mask</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -958,6 +1015,11 @@ export default function MaskPdf() {
                   return (
                     <div
                       key={mask.id}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Mask on page ${mask.pageNumber}. Use arrow keys to move, Shift+arrow to resize, Delete to remove.`}
+                      onFocus={() => setSelectedMaskId(mask.id)}
+                      onKeyDown={e => handleMaskBoxKeyDown(e, mask)}
                       onMouseDown={e => handleMaskBoxMouseDown(e, mask)}
                       style={{
                         left: `${mask.x}%`,
@@ -1027,28 +1089,32 @@ export default function MaskPdf() {
                   return (
                     <div
                       key={mask.id}
-                      onClick={() => {
-                        setCurrentPage(mask.pageNumber);
-                        setSelectedMaskId(mask.id);
-                        setSelectionMode('area');
-                      }}
-                      className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                      className={`inline-flex items-center gap-1 rounded-xl border text-xs transition-colors ${
                         isSelected
                           ? 'border-primary bg-primary/10 text-foreground'
                           : 'border-border bg-background hover:bg-muted text-muted-foreground'
                       }`}
                     >
-                      <span className="font-semibold text-foreground">
-                        #{idx + 1} P{mask.pageNumber}
-                      </span>
-                      <span className="truncate max-w-[160px]">{typeLabel}</span>
                       <button
-                        onClick={e => {
-                          e.stopPropagation();
-                          removeMask(mask.id);
+                        type="button"
+                        onClick={() => {
+                          setCurrentPage(mask.pageNumber);
+                          setSelectedMaskId(mask.id);
+                          setSelectionMode('area');
                         }}
-                        className="p-0.5 rounded hover:bg-destructive/15 hover:text-destructive"
+                        className="inline-flex items-center gap-2 pl-2.5 py-1.5 text-left"
+                      >
+                        <span className="font-semibold text-foreground">
+                          #{idx + 1} P{mask.pageNumber}
+                        </span>
+                        <span className="truncate max-w-[160px]">{typeLabel}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeMask(mask.id)}
+                        className="p-1 mr-1 rounded hover:bg-destructive/15 hover:text-destructive"
                         title="Delete mask"
+                        aria-label={`Delete mask ${idx + 1}`}
                       >
                         <X className="h-3 w-3" />
                       </button>

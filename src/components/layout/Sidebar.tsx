@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { CATEGORIES, TOOLS, toolBelongsToCategory } from '../../config/tools';
 import { IconRenderer } from '../shared/IconRenderer';
@@ -20,6 +21,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
   onClose,
 }) => {
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  const handleSidebarKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    const buttons = Array.from(
+      asideRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []
+    );
+    if (buttons.length === 0) return;
+
+    const currentIndex = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (currentIndex === -1) return;
+
+    e.preventDefault();
+    let nextIndex = currentIndex;
+    if (e.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % buttons.length;
+    } else if (e.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = buttons.length - 1;
+    }
+    buttons[nextIndex]?.focus();
+  };
+
   const getToolCount = (catId: ToolCategory) => {
     return TOOLS.filter(t => toolBelongsToCategory(t, catId)).length;
   };
@@ -47,6 +86,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar container */}
       <aside
+        id="sidebar-nav"
+        ref={asideRef}
+        aria-label="Sidebar navigation"
+        onKeyDown={handleSidebarKeyDown}
         className={`fixed top-16 bottom-0 left-0 z-40 w-64 border-r border-border/80 bg-card/95 md:bg-card/50 backdrop-blur-sm transition-transform duration-200 ease-in-out md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:z-30 md:transform-none md:shrink-0 overflow-y-auto ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -59,7 +102,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <nav className="space-y-1">
               <button
+                type="button"
                 onClick={() => handleCategoryClick('all')}
+                aria-current={selectedCategory === 'all' && selectedToolId === null ? 'page' : undefined}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                   selectedCategory === 'all' && selectedToolId === null
                     ? 'bg-primary text-primary-foreground'
@@ -85,7 +130,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 return (
                   <button
                     key={cat.id}
+                    type="button"
                     onClick={() => handleCategoryClick(cat.id)}
+                    aria-current={isActive ? 'page' : undefined}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-primary text-primary-foreground'
@@ -120,7 +167,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 return (
                   <button
                     key={tool.id}
+                    type="button"
                     onClick={() => handleToolClick(tool.id)}
+                    aria-current={isSelected ? 'page' : undefined}
                     className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                       isSelected
                         ? 'bg-primary/10 text-primary font-semibold'

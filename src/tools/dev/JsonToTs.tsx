@@ -192,6 +192,7 @@ export default function JsonToTs() {
               height="440px"
               extensions={[json()]}
               theme={isDarkMode ? oneDark : 'light'}
+              indentWithTab={false}
               onChange={val => setJsonInput(val)}
               className="text-xs"
             />
@@ -253,6 +254,7 @@ export default function JsonToTs() {
               extensions={[javascript({ typescript: true })]}
               theme={isDarkMode ? oneDark : 'light'}
               editable={false}
+              indentWithTab={false}
               className="text-xs"
             />
           </div>

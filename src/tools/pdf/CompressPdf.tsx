@@ -255,7 +255,17 @@ export default function CompressPdf() {
           {/* Action Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl border border-border/80 bg-card shadow-sm">
             <div className="flex items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 text-xs font-semibold text-secondary-foreground transition-colors">
+              <label
+                tabIndex={0}
+                role="button"
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.currentTarget.querySelector('input')?.click();
+                  }
+                }}
+                className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 text-xs font-semibold text-secondary-foreground transition-colors"
+              >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add More PDFs</span>
                 <input

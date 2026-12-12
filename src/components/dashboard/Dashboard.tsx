@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Search, ShieldCheck, Zap, Lock, Sparkles, ArrowUpRight, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, toolBelongsToCategory } from '../../config/tools';
 import { IconRenderer } from '../shared/IconRenderer';
@@ -20,6 +20,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onInstall,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const categoryBarRef = useRef<HTMLDivElement>(null);
+
+  const handleCategoryBarKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const buttons = Array.from(
+      categoryBarRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []
+    );
+    if (buttons.length === 0) return;
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (idx === -1) return;
+
+    e.preventDefault();
+    let next = idx;
+    if (e.key === 'ArrowRight') next = (idx + 1) % buttons.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + buttons.length) % buttons.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = buttons.length - 1;
+    buttons[next]?.focus();
+  };
 
   const filteredTools = TOOLS.filter(tool => {
     const matchesCategory =
@@ -89,8 +108,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           {/* Category Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+          <div
+            ref={categoryBarRef}
+            role="group"
+            aria-label="Filter by category"
+            onKeyDown={handleCategoryBarKeyDown}
+            className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none"
+          >
             <button
+              type="button"
+              aria-pressed={selectedCategory === 'all'}
               onClick={() => onSelectCategory('all')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 ${
                 selectedCategory === 'all'
@@ -106,6 +133,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               return (
                 <button
                   key={cat.id}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => onSelectCategory(cat.id)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 ${
                     isSelected
@@ -127,6 +156,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Filter utilities..."
+              aria-label="Filter utilities"
               className="w-full pl-9 pr-4 py-2 rounded-xl border border-border/80 bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
             />
           </div>
@@ -143,12 +173,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {filteredTools.map((tool: ToolDefinition) => (
             <button
               key={tool.id}
+              type="button"
               onClick={() => onSelectTool(tool.id)}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-border/80 bg-card hover:bg-card/90 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-200 text-left"
+              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-border/80 bg-card hover:bg-card/90 hover:border-primary/50 focus-visible:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-200 text-left"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3.5">
-                  <div className="p-3 rounded-xl bg-primary/10 text-primary group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-200">
+                  <div className="p-3 rounded-xl bg-primary/10 text-primary group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:bg-primary group-focus-visible:text-primary-foreground transition-all duration-200">
                     <IconRenderer name={tool.iconName} className="h-5 w-5" />
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -167,9 +198,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </div>
                 </div>
 
-                <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors flex items-center gap-1">
+                <h3 className="font-bold text-base text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors flex items-center gap-1">
                   {tool.title}
-                  <ArrowUpRight className="h-4 w-4 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all text-primary" />
+                  <ArrowUpRight className="h-4 w-4 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 transition-all text-primary" />
                 </h3>
                 <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                   {tool.description}

@@ -648,7 +648,17 @@ export default function QrGenerator() {
                     Remove
                   </button>
                 )}
-                <label className="cursor-pointer px-2.5 py-1 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground">
+                <label
+                  tabIndex={0}
+                  role="button"
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.currentTarget.querySelector('input')?.click();
+                    }
+                  }}
+                  className="cursor-pointer px-2.5 py-1 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground"
+                >
                   <span>Upload Logo</span>
                   <input
                     type="file"

@@ -56,6 +56,81 @@ export default function SignPdf() {
   // PDF display canvas
   const pdfCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const pdfContainerRef = useRef<HTMLDivElement | null>(null);
+  const signModalRef = useRef<HTMLDivElement | null>(null);
+  const previousModalFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!showSignModal) return;
+    previousModalFocusRef.current = document.activeElement as HTMLElement | null;
+    const timer = setTimeout(() => {
+      const firstFocusable = signModalRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      firstFocusable?.focus();
+    }, 20);
+
+    const handleModalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowSignModal(false);
+        return;
+      }
+      if (e.key === 'Tab' && signModalRef.current) {
+        const focusable = signModalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleModalKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleModalKeyDown);
+      previousModalFocusRef.current?.focus();
+    };
+  }, [showSignModal]);
+
+  const handleSignatureKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    const step = e.shiftKey ? 5 : 1;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      setSignatures(prev =>
+        prev.map((sig, i) => {
+          if (i !== idx) return sig;
+          let { x, y } = sig;
+          if (e.key === 'ArrowLeft') x = Math.max(0, x - step);
+          if (e.key === 'ArrowRight') x = Math.min(95, x + step);
+          if (e.key === 'ArrowUp') y = Math.max(0, y - step);
+          if (e.key === 'ArrowDown') y = Math.min(95, y + step);
+          return { ...sig, x, y };
+        })
+      );
+    } else if (e.key === '+' || e.key === '=' || e.key === '-') {
+      e.preventDefault();
+      const delta = e.key === '-' ? -2 : 2;
+      setSignatures(prev =>
+        prev.map((sig, i) =>
+          i === idx
+            ? { ...sig, widthPercent: Math.max(10, Math.min(50, sig.widthPercent + delta)) }
+            : sig
+        )
+      );
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      setSignatures(prev => prev.filter((_, i) => i !== idx));
+      setSelectedSigIndex(null);
+    }
+  };
 
   // Dragging signature state
   const isDraggingRef = useRef(false);
@@ -423,8 +498,10 @@ export default function SignPdf() {
           <div className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card text-xs">
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
+                aria-label="Previous page"
                 className="p-1.5 rounded-lg border border-border hover:bg-muted disabled:opacity-30"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -433,8 +510,10 @@ export default function SignPdf() {
                 Page {currentPage} of {numPages}
               </span>
               <button
+                type="button"
                 onClick={() => setCurrentPage(p => Math.min(numPages, p + 1))}
                 disabled={currentPage >= numPages}
+                aria-label="Next page"
                 className="p-1.5 rounded-lg border border-border hover:bg-muted disabled:opacity-30"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -486,6 +565,11 @@ export default function SignPdf() {
                 return (
                   <div
                     key={idx}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Placed signature ${idx + 1}. Use arrow keys to move, + or - to resize, Delete to remove.`}
+                    onFocus={() => setSelectedSigIndex(idx)}
+                    onKeyDown={e => handleSignatureKeyDown(e, idx)}
                     onMouseDown={e => handleMouseDownSig(e, idx)}
                     style={{
                       left: `${sig.x}%`,
@@ -514,9 +598,15 @@ export default function SignPdf() {
       {/* Signature Creation Modal */}
       {showSignModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in-0">
-          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5">
+          <div
+            ref={signModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sign-modal-title"
+            className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <h3 className="font-bold text-base text-foreground">Create Signature</h3>
+              <h3 id="sign-modal-title" className="font-bold text-base text-foreground">Create Signature</h3>
               <button
                 onClick={() => setShowSignModal(false)}
                 className="text-muted-foreground hover:text-foreground text-sm font-semibold"
@@ -596,6 +686,8 @@ export default function SignPdf() {
                         key={c}
                         type="button"
                         onClick={() => setSigColor(c)}
+                        aria-label={`Select signature color ${c}`}
+                        aria-pressed={sigColor === c}
                         style={{ backgroundColor: c }}
                         className={`h-5 w-5 rounded-full border-2 transition-transform ${
                           sigColor === c ? 'scale-125 border-primary ring-2 ring-primary/20' : 'border-border'
@@ -643,7 +735,17 @@ export default function SignPdf() {
             {/* Upload Area */}
             {signMode === 'upload' && (
               <div className="space-y-3">
-                <label className="flex flex-col items-center justify-center p-8 rounded-xl border-2 border-dashed border-border hover:border-primary/50 cursor-pointer bg-muted/20">
+                <label
+                  tabIndex={0}
+                  role="button"
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.currentTarget.querySelector('input')?.click();
+                    }
+                  }}
+                  className="flex flex-col items-center justify-center p-8 rounded-xl border-2 border-dashed border-border hover:border-primary/50 cursor-pointer bg-muted/20"
+                >
                   <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                   <span className="text-xs font-semibold text-foreground">
                     Upload transparent signature PNG

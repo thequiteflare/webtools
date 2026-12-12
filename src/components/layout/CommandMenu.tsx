@@ -18,6 +18,9 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const filteredTools = TOOLS.filter(tool => {
     const q = query.toLowerCase();
@@ -31,16 +34,28 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
   });
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+    if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setQuery('');
+    setSelectedIndex(0);
+    const timer = setTimeout(() => inputRef.current?.focus(), 30);
+
+    return () => {
+      clearTimeout(timer);
+      previousFocusRef.current?.focus();
+    };
   }, [isOpen]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (isOpen && itemRefs.current[selectedIndex]) {
+      itemRefs.current[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isOpen, selectedIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -61,6 +76,20 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
           onSelectTool(filteredTools[selectedIndex].id);
           onClose();
         }
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -79,7 +108,13 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden z-10 animate-in fade-in-0 zoom-in-95 duration-150">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search utilities"
+        className="relative w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden z-10 animate-in fade-in-0 zoom-in-95 duration-150"
+      >
         <div className="flex items-center px-4 border-b border-border/80">
           <Search className="h-5 w-5 text-muted-foreground mr-3 shrink-0" />
           <input
@@ -92,7 +127,12 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
+              type="button"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
               className="p-1 text-muted-foreground hover:text-foreground rounded-md"
             >
               <X className="h-4 w-4" />
@@ -109,12 +149,18 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
               No utilities matching &ldquo;{query}&rdquo;
             </div>
           ) : (
-            <div className="space-y-1">
+            <div className="space-y-1" role="listbox" aria-label="Utilities">
               {filteredTools.map((tool: ToolDefinition, idx: number) => {
                 const isSelected = idx === selectedIndex;
                 return (
                   <button
                     key={tool.id}
+                    ref={el => {
+                      itemRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => {
                       onSelectTool(tool.id);
                       onClose();

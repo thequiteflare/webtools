@@ -7,10 +7,12 @@ import {
   Menu,
   X,
   Download,
+  Keyboard,
 } from 'lucide-react';
 
 interface HeaderProps {
   onOpenCommand: () => void;
+  onOpenShortcuts?: () => void;
   onSelectTool: (id: string | null) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
@@ -22,6 +24,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenCommand,
+  onOpenShortcuts,
   onSelectTool,
   theme,
   onToggleTheme,
@@ -36,16 +39,21 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Left: Mobile Toggle & Brand */}
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onToggleSidebar}
             className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
             aria-label="Toggle menu"
+            aria-expanded={isSidebarOpen}
+            aria-controls="sidebar-nav"
           >
             {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
           <button
+            type="button"
             onClick={() => onSelectTool(null)}
-            className="flex items-center gap-2.5 text-left group transition-transform active:scale-95"
+            aria-label="Webtools Home"
+            className="flex items-center gap-2.5 text-left group transition-transform active:scale-95 rounded-xl"
           >
             <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-primary to-indigo-500 flex items-center justify-center text-primary-foreground shadow-sm shadow-primary/20">
               <Wrench className="h-5 w-5 transition-transform group-hover:rotate-12" />
@@ -65,7 +73,9 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Center: Command Palette Trigger */}
         <div className="flex-1 max-w-md mx-4 hidden sm:block">
           <button
+            type="button"
             onClick={onOpenCommand}
+            aria-label="Search utilities (Ctrl+K)"
             className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-xl border border-border/80 bg-muted/40 hover:bg-muted/70 text-sm text-muted-foreground transition-all duration-150"
           >
             <div className="flex items-center gap-2">
@@ -100,7 +110,20 @@ export const Header: React.FC<HeaderProps> = ({
             <Search className="h-5 w-5" />
           </button>
 
+          {onOpenShortcuts && (
+            <button
+              type="button"
+              onClick={onOpenShortcuts}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title="Keyboard shortcuts (?)"
+              aria-label="Keyboard shortcuts"
+            >
+              <Keyboard className="h-5 w-5" />
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={onToggleTheme}
             className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
