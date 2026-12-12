@@ -86,6 +86,16 @@ export const TOOLS: ToolDefinition[] = [
     component: lazy(() => import('../tools/pdf/MaskPdf')),
   },
   {
+    id: 'pdf-password-protect',
+    title: 'Password Protect PDF & Office',
+    description: 'Add native open passwords and permissions to PDF, MS Office (.docx, .xlsx, .pptx), and LibreOffice (.odt, .ods, .odp) files.',
+    category: 'pdf',
+    iconName: 'KeyRound',
+    keywords: ['pdf', 'password', 'protect', 'lock', 'word', 'excel', 'powerpoint', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'libreoffice', 'opendocument', 'office', 'permissions'],
+    badge: 'new',
+    component: lazy(() => import('../tools/pdf/ProtectPdfOffice')),
+  },
+  {
     id: 'image-resize',
     title: 'Image Resizer & Compressor',
     description: 'Resize dimensions and compress file sizes without uploading to any server.',
@@ -141,6 +151,16 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['metadata', 'exif', 'xmp', 'iptc', 'strip', 'remove', 'clean', 'privacy', 'pdf', 'jpeg', 'png', 'webp', 'svg', 'docx'],
     badge: 'new',
     component: lazy(() => import('../tools/dev/MetadataRemover')),
+  },
+  {
+    id: 'file-encryptor',
+    title: 'File Encryptor',
+    description: 'Encrypt and decrypt any file into a .enc archive with AES-256-GCM directly in your browser.',
+    category: 'dev',
+    iconName: 'Lock',
+    keywords: ['encrypt', 'decrypt', 'aes', 'password', 'security', 'privacy', 'file', 'vault', 'enc'],
+    badge: 'new',
+    component: lazy(() => import('../tools/dev/FileEncryptor')),
   },
   {
     id: 'gen-qrcode',
