@@ -13,8 +13,9 @@ import {
   Sparkles,
   AlertCircle,
   CheckCircle2,
+  HelpCircle,
 } from 'lucide-react';
-import { downloadTextFile } from '../../lib/devUtils';
+import { downloadTextFile, jsonToYaml } from '../../lib/devUtils';
 
 const SAMPLE_DATA = {
   name: 'webtools',
@@ -43,10 +44,11 @@ export default function JsonYaml() {
     JSON.stringify(SAMPLE_DATA, null, 2)
   );
   const [yamlContent, setYamlContent] = useState<string>(
-    YAML.stringify(SAMPLE_DATA, { indent: 2 })
+    jsonToYaml(SAMPLE_DATA, 2, false)
   );
 
   const [indentSize, setIndentSize] = useState<2 | 4>(2);
+  const [quoteStrings, setQuoteStrings] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedPane, setCopiedPane] = useState<'json' | 'yaml' | null>(null);
 
@@ -60,7 +62,7 @@ export default function JsonYaml() {
 
     try {
       const parsed = JSON.parse(val);
-      const convertedYaml = YAML.stringify(parsed, { indent: indentSize });
+      const convertedYaml = jsonToYaml(parsed, indentSize, quoteStrings);
       setYamlContent(convertedYaml);
       setError(null);
     } catch (err: any) {
@@ -92,7 +94,19 @@ export default function JsonYaml() {
       if (jsonContent.trim()) {
         const parsed = JSON.parse(jsonContent);
         setJsonContent(JSON.stringify(parsed, null, size));
-        setYamlContent(YAML.stringify(parsed, { indent: size }));
+        setYamlContent(jsonToYaml(parsed, size, quoteStrings));
+      }
+    } catch {
+      // Keep existing text if currently invalid syntax
+    }
+  };
+
+  const handleQuoteStringsChange = (quoted: boolean) => {
+    setQuoteStrings(quoted);
+    try {
+      if (jsonContent.trim()) {
+        const parsed = JSON.parse(jsonContent);
+        setYamlContent(jsonToYaml(parsed, indentSize, quoted));
       }
     } catch {
       // Keep existing text if currently invalid syntax
@@ -101,7 +115,7 @@ export default function JsonYaml() {
 
   const loadSample = () => {
     const j = JSON.stringify(SAMPLE_DATA, null, indentSize);
-    const y = YAML.stringify(SAMPLE_DATA, { indent: indentSize });
+    const y = jsonToYaml(SAMPLE_DATA, indentSize, quoteStrings);
     setJsonContent(j);
     setYamlContent(y);
     setError(null);
@@ -155,6 +169,23 @@ export default function JsonYaml() {
               </button>
             ))}
           </div>
+
+          <label
+            className="relative group flex items-center gap-1.5 text-xs font-semibold text-foreground cursor-pointer px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-muted/50 transition-colors select-none"
+            title='Wrap all text and date values in double quotes (e.g. "2026-11-25")'
+          >
+            <input
+              type="checkbox"
+              checked={quoteStrings}
+              onChange={e => handleQuoteStringsChange(e.target.checked)}
+              className="rounded accent-primary cursor-pointer"
+            />
+            <span>Wrap text in quotes</span>
+            <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity absolute left-1/2 -translate-x-1/2 top-full mt-2 z-20 w-60 rounded-lg border border-border bg-popover px-2.5 py-1.5 text-[11px] font-normal text-popover-foreground shadow-md">
+              Wrap all text and date values in double quotes (e.g. &quot;2026-11-25&quot;)
+            </span>
+          </label>
 
           <button
             type="button"
@@ -236,6 +267,7 @@ export default function JsonYaml() {
               height="420px"
               extensions={[json()]}
               theme={isDarkMode ? oneDark : 'light'}
+              indentWithTab={false}
               onChange={handleJsonChange}
               className="text-xs"
             />
@@ -287,6 +319,7 @@ export default function JsonYaml() {
               height="420px"
               extensions={[yamlLang()]}
               theme={isDarkMode ? oneDark : 'light'}
+              indentWithTab={false}
               onChange={handleYamlChange}
               className="text-xs"
             />

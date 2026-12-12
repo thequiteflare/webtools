@@ -1,4 +1,17 @@
+import YAML from 'yaml';
 import { downloadFile } from './pdfUtils';
+
+/**
+ * Convert a parsed JavaScript value to a YAML string.
+ */
+export function jsonToYaml(data: unknown, indent = 2, quoteStrings = false): string {
+  return YAML.stringify(data, {
+    indent,
+    ...(quoteStrings
+      ? { defaultStringType: 'QUOTE_DOUBLE', defaultKeyType: 'PLAIN' }
+      : {}),
+  });
+}
 
 /**
  * Safely encode UTF-8 string to Base64 without Latin1 btoa exceptions

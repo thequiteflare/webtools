@@ -30,6 +30,11 @@ function getInitialImport(): string | null {
       sessionStorage.removeItem('webtools_qr_import');
       return stored;
     }
+    if (window.location.search) {
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get('data') || params.get('text');
+      if (dataParam) return decodeURIComponent(dataParam);
+    }
     const hash = window.location.hash;
     if (hash.includes('?')) {
       const queryString = hash.split('?')[1];
@@ -140,7 +145,12 @@ export default function QrGenerator() {
           return;
         }
 
-        const hash = window.location.hash;
+        if (window.location.search) {
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get('data') || params.get('text');
+      if (dataParam) return decodeURIComponent(dataParam);
+    }
+    const hash = window.location.hash;
         if (hash.includes('?')) {
           const queryString = hash.split('?')[1];
           const params = new URLSearchParams(queryString);
@@ -648,7 +658,17 @@ export default function QrGenerator() {
                     Remove
                   </button>
                 )}
-                <label className="cursor-pointer px-2.5 py-1 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground">
+                <label
+                  tabIndex={0}
+                  role="button"
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.currentTarget.querySelector('input')?.click();
+                    }
+                  }}
+                  className="cursor-pointer px-2.5 py-1 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground"
+                >
                   <span>Upload Logo</span>
                   <input
                     type="file"

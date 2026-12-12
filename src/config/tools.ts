@@ -1,5 +1,10 @@
-import { lazy } from 'react';
-import type { CategoryInfo, ToolDefinition } from '../types/tool';
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { TOOL_METADATA } from './toolsMeta';
+import type { CategoryInfo, ToolCategory, ToolDefinition } from '../types/tool';
+
+export function toolBelongsToCategory(tool: ToolDefinition, category: ToolCategory): boolean {
+  return tool.category === category || Boolean(tool.secondaryCategories?.includes(category));
+}
 
 export const CATEGORIES: CategoryInfo[] = [
   {
@@ -15,6 +20,12 @@ export const CATEGORIES: CategoryInfo[] = [
     iconName: 'Image',
   },
   {
+    id: 'privacy',
+    name: 'Privacy & Security',
+    description: 'Strip hidden metadata and encrypt files locally with zero server uploads.',
+    iconName: 'ShieldCheck',
+  },
+  {
     id: 'dev',
     name: 'Developer Utilities',
     description: 'JSON, YAML, TypeScript generators, encoders, and code utilities.',
@@ -28,121 +39,26 @@ export const CATEGORIES: CategoryInfo[] = [
   },
 ];
 
-export const TOOLS: ToolDefinition[] = [
-  {
-    id: 'pdf-merge',
-    title: 'Merge PDF',
-    description: 'Combine multiple PDF files into a single unified document with page ordering.',
-    category: 'pdf',
-    iconName: 'Layers',
-    keywords: ['pdf', 'merge', 'combine', 'join', 'append'],
-    badge: 'popular',
-    component: lazy(() => import('../tools/pdf/MergePdf')),
-  },
-  {
-    id: 'pdf-organize',
-    title: 'Organize & Delete Pages',
-    description: 'Visual thumbnail grid to delete, reorder, or rotate pages in a PDF file.',
-    category: 'pdf',
-    iconName: 'Trash2',
-    keywords: ['pdf', 'delete', 'remove', 'organize', 'rotate', 'pages', 'split'],
-    badge: 'popular',
-    component: lazy(() => import('../tools/pdf/OrganizePdf')),
-  },
-  {
-    id: 'pdf-image-to-pdf',
-    title: 'Image to PDF',
-    description: 'Convert JPG, PNG, and WebP images into clean, formatted PDF documents.',
-    category: 'pdf',
-    iconName: 'FileImage',
-    keywords: ['pdf', 'image', 'convert', 'jpg', 'png', 'webp'],
-    component: lazy(() => import('../tools/pdf/ImageToPdf')),
-  },
-  {
-    id: 'pdf-sign',
-    title: 'Visual PDF Signer',
-    description: 'Draw or stamp signatures, text, and dates directly onto your PDF pages.',
-    category: 'pdf',
-    iconName: 'PenTool',
-    keywords: ['pdf', 'sign', 'signature', 'stamp', 'contract', 'e-sign'],
-    badge: 'new',
-    component: lazy(() => import('../tools/pdf/SignPdf')),
-  },
-  {
-    id: 'pdf-compress',
-    title: 'Compress PDF',
-    description: 'Reduce PDF file sizes by specifying a target file size without uploading to any server.',
-    category: 'pdf',
-    iconName: 'Minimize2',
-    keywords: ['pdf', 'compress', 'reduce', 'size', 'shrink', 'optimize', 'target'],
-    badge: 'new',
-    component: lazy(() => import('../tools/pdf/CompressPdf')),
-  },
-  {
-    id: 'image-resize',
-    title: 'Image Resizer & Compressor',
-    description: 'Resize dimensions and compress file sizes without uploading to any server.',
-    category: 'image',
-    iconName: 'Maximize2',
-    keywords: ['image', 'resize', 'compress', 'scale', 'dimensions', 'optimize'],
-    badge: 'popular',
-    component: lazy(() => import('../tools/image/ResizeImage')),
-  },
-  {
-    id: 'image-convert',
-    title: 'Image Format Converter',
-    description: 'Convert between PNG, JPEG, WebP, and AVIF formats instantaneously.',
-    category: 'image',
-    iconName: 'RefreshCw',
-    keywords: ['image', 'convert', 'format', 'png', 'jpg', 'jpeg', 'webp', 'avif'],
-    component: lazy(() => import('../tools/image/ConvertImage')),
-  },
-  {
-    id: 'dev-json-yaml',
-    title: 'JSON ⟷ YAML Converter',
-    description: 'Bidirectional converter with real-time syntax validation and formatted export.',
-    category: 'dev',
-    iconName: 'Binary',
-    keywords: ['json', 'yaml', 'yml', 'convert', 'format', 'parse'],
-    component: lazy(() => import('../tools/dev/JsonYaml')),
-  },
-  {
-    id: 'dev-json-to-ts',
-    title: 'JSON to TypeScript',
-    description: 'Generate clean TypeScript interfaces and type definitions from JSON data.',
-    category: 'dev',
-    iconName: 'FileCode',
-    keywords: ['json', 'typescript', 'ts', 'interface', 'type', 'types'],
-    badge: 'new',
-    component: lazy(() => import('../tools/dev/JsonToTs')),
-  },
-  {
-    id: 'dev-base64',
-    title: 'Base64 & URL Encoder',
-    description: 'Encode and decode strings, files, and URLs safely in your browser.',
-    category: 'dev',
-    iconName: 'Hash',
-    keywords: ['base64', 'url', 'encode', 'decode', 'uri', 'developer'],
-    component: lazy(() => import('../tools/dev/Base64Codec')),
-  },
-  {
-    id: 'gen-qrcode',
-    title: 'Custom QR Code Generator',
-    description: 'Create customized QR codes with custom colors, dots, patterns, and logos.',
-    category: 'generator',
-    iconName: 'QrCode',
-    keywords: ['qr', 'qrcode', 'barcode', 'generator', 'link', 'logo', 'svg'],
-    badge: 'popular',
-    component: lazy(() => import('../tools/generator/QrGenerator')),
-  },
-  {
-    id: 'gen-qr-decode',
-    title: 'QR Code Decoder',
-    description: 'Decode and extract text, URLs, Wi-Fi credentials, and contact details from QR code images.',
-    category: 'generator',
-    iconName: 'ScanQrCode',
-    keywords: ['qr', 'qrcode', 'decode', 'reader', 'scanner', 'read', 'scan', 'image', 'extract', 'barcode', 'wifi'],
-    badge: 'new',
-    component: lazy(() => import('../tools/generator/QrDecoder')),
-  },
-];
+const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = {
+  'pdf-merge': lazy(() => import('../tools/pdf/MergePdf')),
+  'pdf-organize': lazy(() => import('../tools/pdf/OrganizePdf')),
+  'pdf-image-to-pdf': lazy(() => import('../tools/pdf/ImageToPdf')),
+  'pdf-sign': lazy(() => import('../tools/pdf/SignPdf')),
+  'pdf-compress': lazy(() => import('../tools/pdf/CompressPdf')),
+  'pdf-mask': lazy(() => import('../tools/pdf/MaskPdf')),
+  'pdf-password-protect': lazy(() => import('../tools/pdf/ProtectPdfOffice')),
+  'image-resize': lazy(() => import('../tools/image/ResizeImage')),
+  'image-convert': lazy(() => import('../tools/image/ConvertImage')),
+  'dev-json-yaml': lazy(() => import('../tools/dev/JsonYaml')),
+  'dev-json-to-ts': lazy(() => import('../tools/dev/JsonToTs')),
+  'dev-base64': lazy(() => import('../tools/dev/Base64Codec')),
+  'file-metadata-remover': lazy(() => import('../tools/dev/MetadataRemover')),
+  'file-encryptor': lazy(() => import('../tools/dev/FileEncryptor')),
+  'gen-qrcode': lazy(() => import('../tools/generator/QrGenerator')),
+  'gen-qr-decode': lazy(() => import('../tools/generator/QrDecoder')),
+};
+
+export const TOOLS: ToolDefinition[] = TOOL_METADATA.map((meta) => ({
+  ...meta,
+  component: TOOL_COMPONENTS[meta.id],
+}));
