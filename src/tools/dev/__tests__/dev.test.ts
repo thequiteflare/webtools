@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import YAML from 'yaml';
-import { utf8ToBase64, base64ToUtf8, jsonToTypeScript } from '../../../lib/devUtils';
+import { utf8ToBase64, base64ToUtf8, jsonToTypeScript, jsonToYaml } from '../../../lib/devUtils';
 
 describe('Developer Utilities Test Suite', () => {
   it('should accurately convert JSON to YAML and back', () => {
@@ -17,6 +17,33 @@ describe('Developer Utilities Test Suite', () => {
 
     const parsedBack = YAML.parse(yamlStr);
     expect(parsedBack).toEqual(original);
+  });
+
+  it('should wrap all string values in double quotes when quoteStrings is enabled', () => {
+    const data = {
+      date: '2026-11-25',
+      name: 'webtools',
+      count: 42,
+      active: true,
+      empty: null,
+      items: ['2026-11-25', 'alpha'],
+      nested: { createdAt: '2026-12-01' },
+    };
+
+    const unquoted = jsonToYaml(data, 2, false);
+    expect(unquoted).toContain('date: 2026-11-25');
+    expect(unquoted).toContain('name: webtools');
+
+    const quoted = jsonToYaml(data, 2, true);
+    expect(quoted).toContain('date: "2026-11-25"');
+    expect(quoted).toContain('name: "webtools"');
+    expect(quoted).toContain('count: 42');
+    expect(quoted).toContain('active: true');
+    expect(quoted).toContain('empty: null');
+    expect(quoted).toContain('- "2026-11-25"');
+    expect(quoted).toContain('- "alpha"');
+    expect(quoted).toContain('createdAt: "2026-12-01"');
+    expect(YAML.parse(quoted)).toEqual(data);
   });
 
   it('should encode and decode UTF-8 text with emojis safely', () => {
