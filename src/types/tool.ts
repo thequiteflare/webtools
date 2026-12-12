@@ -9,6 +9,8 @@ export interface CategoryInfo {
   iconName: string;
 }
 
+export type ToolMetadata = Omit<ToolDefinition, 'component'>;
+
 export interface ToolDefinition {
   id: string;
   title: string;

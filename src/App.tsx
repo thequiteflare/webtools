@@ -9,7 +9,25 @@ import { useTheme } from "./hooks/useTheme";
 import { usePWAInstall } from "./hooks/usePWAInstall";
 import { TOOLS } from "./config/tools";
 import { APP_VERSION } from "./config/version";
+import { applyDocumentSeo } from "./lib/seo";
 import type { ToolCategory } from "./types/tool";
+
+function resolveToolIdFromLocation(): string | null {
+  if (typeof window === "undefined") return null;
+
+  const rawHash = window.location.hash.replace("#", "");
+  const hash = rawHash.split("?")[0];
+  if (hash && TOOLS.some((t) => t.id === hash)) {
+    return hash;
+  }
+
+  const pathSegment = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0];
+  if (pathSegment && TOOLS.some((t) => t.id === pathSegment)) {
+    return pathSegment;
+  }
+
+  return null;
+}
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
@@ -17,41 +35,45 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<
     ToolCategory | "all"
   >("all");
-  const [selectedToolId, setSelectedToolId] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      const rawHash = window.location.hash.replace("#", "");
-      const hash = rawHash.split("?")[0];
-      return hash && TOOLS.some((t) => t.id === hash) ? hash : null;
-    }
-    return null;
-  });
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(resolveToolIdFromLocation);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const mainContentRef = useRef<HTMLElement>(null);
 
-  // Sync with browser URL hash
+  // Sync with browser URL path & legacy hash
   useEffect(() => {
-    const handleHashChange = () => {
+    const normalizeHashIfTool = () => {
+      if (!window.location.hash) return;
       const rawHash = window.location.hash.replace("#", "");
-      const hash = rawHash.split("?")[0];
-      if (hash && TOOLS.some((t) => t.id === hash)) {
-        setSelectedToolId(hash);
-      } else {
-        setSelectedToolId(null);
+      const [hashId, hashQuery] = rawHash.split("?");
+      if (hashId && TOOLS.some((t) => t.id === hashId)) {
+        const nextUrl = hashQuery ? `/${hashId}?${hashQuery}` : `/${hashId}`;
+        history.replaceState(null, "", nextUrl);
       }
     };
 
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    const syncFromLocation = () => {
+      const resolved = resolveToolIdFromLocation();
+      normalizeHashIfTool();
+      setSelectedToolId(resolved);
+    };
+
+    normalizeHashIfTool();
+
+    window.addEventListener("popstate", syncFromLocation);
+    window.addEventListener("hashchange", syncFromLocation);
+    return () => {
+      window.removeEventListener("popstate", syncFromLocation);
+      window.removeEventListener("hashchange", syncFromLocation);
+    };
   }, []);
 
   const handleSelectTool = useCallback((id: string | null) => {
     setSelectedToolId(id);
-    if (id) {
-      window.location.hash = id;
-    } else {
-      history.pushState(null, "", window.location.pathname);
+    const targetPath = id ? `/${id}` : "/";
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      history.pushState(null, "", targetPath);
     }
     requestAnimationFrame(() => {
       mainContentRef.current?.focus({ preventScroll: false });
@@ -115,6 +137,10 @@ export function App() {
   const activeTool = selectedToolId
     ? TOOLS.find((t) => t.id === selectedToolId)
     : null;
+
+  useEffect(() => {
+    applyDocumentSeo(activeTool);
+  }, [activeTool]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-150">

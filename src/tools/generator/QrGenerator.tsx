@@ -30,6 +30,11 @@ function getInitialImport(): string | null {
       sessionStorage.removeItem('webtools_qr_import');
       return stored;
     }
+    if (window.location.search) {
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get('data') || params.get('text');
+      if (dataParam) return decodeURIComponent(dataParam);
+    }
     const hash = window.location.hash;
     if (hash.includes('?')) {
       const queryString = hash.split('?')[1];
@@ -140,7 +145,12 @@ export default function QrGenerator() {
           return;
         }
 
-        const hash = window.location.hash;
+        if (window.location.search) {
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get('data') || params.get('text');
+      if (dataParam) return decodeURIComponent(dataParam);
+    }
+    const hash = window.location.hash;
         if (hash.includes('?')) {
           const queryString = hash.split('?')[1];
           const params = new URLSearchParams(queryString);
