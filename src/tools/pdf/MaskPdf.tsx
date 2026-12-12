@@ -270,11 +270,12 @@ export default function MaskPdf() {
     return { x, y };
   };
 
-  // Area selection handlers
-  const handleStageMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+  // Area selection handlers (Pointer Events support both mouse and touch)
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (selectionMode !== 'area') return;
-    if (e.button !== 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
 
+    e.currentTarget.setPointerCapture(e.pointerId);
     setSelectedMaskId(null);
     const pt = getPercentCoords(e.clientX, e.clientY);
     isDrawingBoxRef.current = true;
@@ -282,7 +283,7 @@ export default function MaskPdf() {
     setDraftBox({ x: pt.x, y: pt.y, width: 0, height: 0 });
   };
 
-  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isDraggingMaskRef.current && selectedMaskId && displayCanvasRef.current) {
       const rect = displayCanvasRef.current.getBoundingClientRect();
       const dxPct = ((e.clientX - dragStartRef.current.mouseX) / rect.width) * 100;
@@ -312,7 +313,7 @@ export default function MaskPdf() {
     });
   };
 
-  const handleStageMouseUp = () => {
+  const handleStagePointerUp = () => {
     if (isDraggingMaskRef.current) {
       isDraggingMaskRef.current = false;
       return;
@@ -444,9 +445,11 @@ export default function MaskPdf() {
     selection.removeAllRanges();
   };
 
-  const handleMaskBoxMouseDown = (e: React.MouseEvent, mask: MaskRegion) => {
+  const handleMaskBoxPointerDown = (e: React.PointerEvent<HTMLDivElement>, mask: MaskRegion) => {
     if (selectionMode !== 'area') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
     setSelectedMaskId(mask.id);
     isDraggingMaskRef.current = true;
     dragStartRef.current = {
@@ -990,19 +993,19 @@ export default function MaskPdf() {
           >
             <div
               className={`relative inline-block shadow-lg border border-border bg-white select-none ${
-                selectionMode === 'area' ? 'cursor-crosshair' : ''
+                selectionMode === 'area' ? 'cursor-crosshair touch-none' : ''
               }`}
-              onMouseDown={handleStageMouseDown}
-              onMouseMove={handleStageMouseMove}
-              onMouseUp={handleStageMouseUp}
-              onMouseLeave={handleStageMouseUp}
+              onPointerDown={handleStagePointerDown}
+              onPointerMove={handleStagePointerMove}
+              onPointerUp={handleStagePointerUp}
+              onPointerCancel={handleStagePointerUp}
             >
               <canvas ref={displayCanvasRef} className="block" />
 
               {/* PDF.js TextLayer for native text selection */}
               <div
                 ref={textLayerRef}
-                onMouseUp={handleTextLayerMouseUp}
+                onPointerUp={handleTextLayerMouseUp}
                 className={`pdf-mask-text-layer ${
                   selectionMode === 'text' ? 'pointer-events-auto' : 'pointer-events-none'
                 }`}
@@ -1020,14 +1023,14 @@ export default function MaskPdf() {
                       aria-label={`Mask on page ${mask.pageNumber}. Use arrow keys to move, Shift+arrow to resize, Delete to remove.`}
                       onFocus={() => setSelectedMaskId(mask.id)}
                       onKeyDown={e => handleMaskBoxKeyDown(e, mask)}
-                      onMouseDown={e => handleMaskBoxMouseDown(e, mask)}
+                      onPointerDown={e => handleMaskBoxPointerDown(e, mask)}
                       style={{
                         left: `${mask.x}%`,
                         top: `${mask.y}%`,
                         width: `${mask.width}%`,
                         height: `${mask.height}%`,
                       }}
-                      className={`absolute group cursor-move transition-shadow ${
+                      className={`absolute group cursor-move touch-none transition-shadow ${
                         isSelected
                           ? 'ring-2 ring-primary ring-offset-1 z-20'
                           : 'hover:ring-1 hover:ring-primary/70 z-10'
@@ -1035,7 +1038,7 @@ export default function MaskPdf() {
                     >
                       {isSelected && (
                         <button
-                          onMouseDown={e => e.stopPropagation()}
+                          onPointerDown={e => e.stopPropagation()}
                           onClick={e => {
                             e.stopPropagation();
                             removeMask(mask.id);
