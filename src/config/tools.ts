@@ -5,7 +5,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     id: 'pdf',
     name: 'PDF Utilities',
-    description: 'Merge, split, organize, sign, and convert PDF documents in your browser.',
+    description: 'Merge, split, compress, organize, sign, and convert PDF documents in your browser.',
     iconName: 'FileText',
   },
   {
@@ -67,6 +67,16 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['pdf', 'sign', 'signature', 'stamp', 'contract', 'e-sign'],
     badge: 'new',
     component: lazy(() => import('../tools/pdf/SignPdf')),
+  },
+  {
+    id: 'pdf-compress',
+    title: 'Compress PDF',
+    description: 'Reduce PDF file sizes by specifying a target file size without uploading to any server.',
+    category: 'pdf',
+    iconName: 'Minimize2',
+    keywords: ['pdf', 'compress', 'reduce', 'size', 'shrink', 'optimize', 'target'],
+    badge: 'new',
+    component: lazy(() => import('../tools/pdf/CompressPdf')),
   },
   {
     id: 'image-resize',
