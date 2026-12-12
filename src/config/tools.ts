@@ -76,6 +76,16 @@ export const TOOLS: ToolDefinition[] = [
     component: lazy(() => import('../tools/pdf/CompressPdf')),
   },
   {
+    id: 'pdf-mask',
+    title: 'Mask & Redact PDF',
+    description: 'Safely hide sensitive text or areas in a PDF by pixelating, blocking with color, or replacing with X.',
+    category: 'pdf',
+    iconName: 'EyeOff',
+    keywords: ['pdf', 'mask', 'redact', 'hide', 'sensitive', 'privacy', 'pixelate', 'blur', 'censor'],
+    badge: 'new',
+    component: lazy(() => import('../tools/pdf/MaskPdf')),
+  },
+  {
     id: 'image-resize',
     title: 'Image Resizer & Compressor',
     description: 'Resize dimensions and compress file sizes without uploading to any server.',
