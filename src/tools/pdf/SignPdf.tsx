@@ -312,9 +312,11 @@ export default function SignPdf() {
     reader.readAsDataURL(file);
   };
 
-  // Signature Drag Handlers
-  const handleMouseDownSig = (e: React.MouseEvent, index: number) => {
+  // Signature Drag Handlers (Pointer Events support both mouse and touch)
+  const handlePointerDownSig = (e: React.PointerEvent<HTMLDivElement>, index: number) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
     setSelectedSigIndex(index);
     isDraggingRef.current = true;
     const sig = signatures[index];
@@ -326,7 +328,7 @@ export default function SignPdf() {
     };
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current || selectedSigIndex === null || !pdfCanvasRef.current) return;
     const canvas = pdfCanvasRef.current;
     const canvasRect = canvas.getBoundingClientRect();
@@ -347,7 +349,7 @@ export default function SignPdf() {
     );
   };
 
-  const handleMouseUp = () => {
+  const handlePointerUp = () => {
     isDraggingRef.current = false;
   };
 
@@ -550,8 +552,9 @@ export default function SignPdf() {
           {/* Interactive PDF Viewing & Signature Placement Canvas */}
           <div
             ref={pdfContainerRef}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             className="relative flex justify-center p-4 rounded-2xl border border-border/80 bg-muted/30 overflow-auto select-none"
           >
             <div className="relative shadow-xl rounded-lg overflow-hidden border border-border/60 bg-white">
@@ -570,13 +573,13 @@ export default function SignPdf() {
                     aria-label={`Placed signature ${idx + 1}. Use arrow keys to move, + or - to resize, Delete to remove.`}
                     onFocus={() => setSelectedSigIndex(idx)}
                     onKeyDown={e => handleSignatureKeyDown(e, idx)}
-                    onMouseDown={e => handleMouseDownSig(e, idx)}
+                    onPointerDown={e => handlePointerDownSig(e, idx)}
                     style={{
                       left: `${sig.x}%`,
                       top: `${sig.y}%`,
                       width: `${sig.widthPercent}%`,
                     }}
-                    className={`absolute cursor-move transition-shadow ${
+                    className={`absolute cursor-move touch-none transition-shadow ${
                       isSelected
                         ? 'ring-2 ring-primary ring-offset-1 ring-offset-background shadow-lg'
                         : 'hover:ring-1 hover:ring-primary/60'
